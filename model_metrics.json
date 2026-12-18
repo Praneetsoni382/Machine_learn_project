@@ -1,0 +1,12 @@
+{
+  "algorithm": "Linear Regression",
+  "r2": 0.7725408721702868,
+  "adjusted_r2": 0.7672633982067203,
+  "mae": 4209.743943740227,
+  "rmse": 6220.201806547154,
+  "train_rows": 895,
+  "test_rows": 442,
+  "features_after_preprocessing": 10,
+  "random_state": 42,
+  "test_size": 0.33
+}

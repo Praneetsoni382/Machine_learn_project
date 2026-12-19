@@ -1,0 +1,5 @@
+{
+  "name": "Insurance Charges Prediction Studio",
+  "description": "Interactive Linear Regression insurance charge estimator, model diagnostics, and exploratory data analysis built from insurance.csv.",
+  "requestFramePermissions": []
+}

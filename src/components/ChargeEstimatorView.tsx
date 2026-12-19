@@ -156,9 +156,9 @@ export const ChargeEstimatorView: React.FC<ChargeEstimatorViewProps> = ({ initia
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const age = Number(ageDraft);
-    const bmi = Number(bmiDraft);
-    const children = Number(childrenDraft);
+    const age = ageDraft.trim() === '' ? Number.NaN : Number(ageDraft);
+    const bmi = bmiDraft.trim() === '' ? Number.NaN : Number(bmiDraft);
+    const children = childrenDraft.trim() === '' ? Number.NaN : Number(childrenDraft);
     if (!Number.isFinite(age) || age < 0 || age > 120) {
       setError('Age must be between 0 and 120.');
       return;
@@ -268,8 +268,10 @@ export const ChargeEstimatorView: React.FC<ChargeEstimatorViewProps> = ({ initia
                 step={1}
                 value={ageDraft}
                 onChange={(e) => {
-                  setAgeDraft(e.target.value);
-                  const val = Number(e.target.value);
+                  const raw = e.target.value;
+                  setAgeDraft(raw);
+                  if (raw.trim() === '') return;
+                  const val = Number(raw);
                   if (Number.isFinite(val) && val >= 0 && val <= 120) {
                     schedulePrediction({ ...form, age: val });
                     setForm((prev) => ({ ...prev, age: val }));
@@ -311,8 +313,10 @@ export const ChargeEstimatorView: React.FC<ChargeEstimatorViewProps> = ({ initia
                 step={0.1}
                 value={bmiDraft}
                 onChange={(e) => {
-                  setBmiDraft(e.target.value);
-                  const val = Number(e.target.value);
+                  const raw = e.target.value;
+                  setBmiDraft(raw);
+                  if (raw.trim() === '') return;
+                  const val = Number(raw);
                   if (Number.isFinite(val) && val > 0 && val <= 100) {
                     schedulePrediction({ ...form, bmi: val });
                     setForm((prev) => ({ ...prev, bmi: val }));
@@ -365,8 +369,10 @@ export const ChargeEstimatorView: React.FC<ChargeEstimatorViewProps> = ({ initia
                 step={1}
                 value={childrenDraft}
                 onChange={(e) => {
-                  setChildrenDraft(e.target.value);
-                  const val = Number(e.target.value);
+                  const raw = e.target.value;
+                  setChildrenDraft(raw);
+                  if (raw.trim() === '') return;
+                  const val = Number(raw);
                   if (Number.isInteger(val) && val >= 0 && val <= 20) {
                     schedulePrediction({ ...form, children: val });
                     setForm((prev) => ({ ...prev, children: val }));
@@ -529,6 +535,16 @@ export const ChargeEstimatorView: React.FC<ChargeEstimatorViewProps> = ({ initia
                 )}
               </div>
             </div>
+
+            {prediction && prediction.predictedCharges < 0 && (
+              <div
+                role="note"
+                className="relative z-10 mt-4 rounded-xl border border-amber-400/25 bg-amber-500/10 px-3.5 py-2.5 text-xs leading-relaxed text-amber-200/90"
+              >
+                Linear Regression is unbounded and can extrapolate below zero for young,
+                low-BMI non-smokers. The exact unmodified model output is shown above.
+              </div>
+            )}
           </div>
 
           {/* Pipeline Feature Contributions Table */}

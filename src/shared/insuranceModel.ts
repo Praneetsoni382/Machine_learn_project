@@ -88,21 +88,29 @@ export function getBmiCategory(bmi: number): BmiCategory {
   return 'Overweight';
 }
 
+function parseStrictNumber(value: unknown): number {
+  if (typeof value === 'number') return value;
+  if (typeof value === 'string' && value.trim() !== '') {
+    return Number(value);
+  }
+  return Number.NaN;
+}
+
 export function validateCustomerInput(raw: unknown): {
   valid: boolean;
   error?: string;
   data?: CustomerInput;
 } {
-  if (!raw || typeof raw !== 'object') {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return { valid: false, error: 'Request body must be a JSON object.' };
   }
   const obj = raw as Record<string, unknown>;
-  const age = Number(obj.age);
-  const bmi = Number(obj.bmi);
-  const children = Number(obj.children);
-  const sex = String(obj.sex ?? '').toLowerCase() as Sex;
-  const smoker = String(obj.smoker ?? '').toLowerCase() as Smoker;
-  const region = String(obj.region ?? '').toLowerCase() as Region;
+  const age = parseStrictNumber(obj.age);
+  const bmi = parseStrictNumber(obj.bmi);
+  const children = parseStrictNumber(obj.children);
+  const sex = (typeof obj.sex === 'string' ? obj.sex.trim().toLowerCase() : '') as Sex;
+  const smoker = (typeof obj.smoker === 'string' ? obj.smoker.trim().toLowerCase() : '') as Smoker;
+  const region = (typeof obj.region === 'string' ? obj.region.trim().toLowerCase() : '') as Region;
 
   if (!Number.isFinite(age) || age < 0 || age > 120) {
     return { valid: false, error: 'Age must be a valid number between 0 and 120.' };
